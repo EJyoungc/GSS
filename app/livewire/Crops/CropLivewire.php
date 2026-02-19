@@ -12,6 +12,7 @@ class CropLivewire extends Component
 
     public $search = '';
     public $paginate = 10;
+    
 
     // dev by Techlink360: Properties for create modal
     public $modal = false;
