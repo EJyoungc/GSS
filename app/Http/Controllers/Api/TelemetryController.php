@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\TelemetryReading;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+
 
 class TelemetryController extends Controller
 {
@@ -40,8 +40,8 @@ class TelemetryController extends Controller
             ]);
 
             // Dispatch event for real-time updates
-            // We dispatch for each reading to ensure granular updates, 
-            // but for bulk we arguably could dispatch once. 
+            // We dispatch for each reading to ensure granular updates,
+            // but for bulk we arguably could dispatch once.
             // For now, per-reading is safer for the generic listener.
             $reading->load('device'); // Ensure relationship (and farm_id) is loaded for the event
             NewTelemetryReceived::dispatch($reading);
