@@ -3,6 +3,10 @@
 namespace App\Livewire\Crops;
 
 use Livewire\WithFileUploads;
+use Livewire\Component;
+use Livewire\WithPagination;
+use App\Models\Crop;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
 
 class CropLivewire extends Component
 {
@@ -13,7 +17,7 @@ class CropLivewire extends Component
     public $search = '';
     public $paginate = 10;
 
-    
+
 
     // dev by Techlink360: Properties for create modal
     public $modal = false;
