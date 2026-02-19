@@ -1,0 +1,612 @@
+#include "Display_ST7789.h"
+#include "LVGL_Driver.h"
+#include "ui.h"
+
+/***********************
+ * WIFI MANAGER
+ ***********************/
+#include <WiFi.h>
+#include <Preferences.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include <ESPmDNS.h>
+#include <Adafruit_NeoPixel.h>
+#include <PubSubClient.h>
+#include <WiFiClientSecure.h>
+#include <DHT.h>
+
+/***********************
+ * RGB LED
+ ***********************/
+#define RGB_PIN 8
+#define RGB_COUNT 1
+
+// Device ID
+#define DEVICE_ID 1  // Clear definition for device ID
+
+Adafruit_NeoPixel rgb(RGB_COUNT, RGB_PIN, NEO_GRB + NEO_KHZ800);
+
+void setRGB(uint8_t r, uint8_t g, uint8_t b) {
+  rgb.setPixelColor(0, rgb.Color(r, g, b));
+  rgb.show();
+}
+
+
+const char *MQTT_BROKER = "28179295773a4f9badc4933f58ae515e.s1.eu.hivemq.cloud";
+int MQTT_PORT = 8883;  // TLS port
+const char *MQTT_USERNAME = "root360ej";
+const char *MQTT_PASSWORD = "Root360ej";
+#define PUMP_PIN 4
+bool pumpState = false;
+
+#define DHT_PIN 5
+#define DHT_TYPE DHT22
+DHT dht(DHT_PIN, DHT_TYPE);
+
+const long DHT_READ_INTERVAL = 5000;  // 5 seconds
+const long PUMP_TIMEOUT = 60000;
+
+// TLS Root CA for HiveMQ
+static const char *root_ca PROGMEM = R"EOF(
+-----BEGIN CERTIFICATE-----
+MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
+TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
+cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
+WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
+ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
+MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
+h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
+A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
+T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
+B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
+B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
+KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
+OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
+jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
+qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
+rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
+HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
+hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
+ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
+3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
+NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
+ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
+TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
+jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
+oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
+4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
+mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
+emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
+-----END CERTIFICATE-----
+)EOF";
+
+// =================== GLOBAL VARIABLES ===================
+WiFiClientSecure espClient;
+PubSubClient client(espClient);
+WebServer server(80);
+
+unsigned long lastDHTRead = 0;
+unsigned long lastMQTTConnected = 0;
+unsigned long lastMQTTAttempt = 0;
+
+// Track last pump control message separately
+unsigned long lastPumpControl = 0;
+
+// =================== MQTT ===================
+void mqttCallback(char *topic, byte *payload, unsigned int length) {
+  String msg;
+  for (unsigned int i = 0; i < length; i++) {
+    msg += (char)payload[i];  // Convert payload to a string
+  }
+  Serial.println("📩 MQTT Msg: " + String(topic) + " → " + msg);
+
+  lastMQTTConnected = millis();  // Update the last MQTT connection timestamp
+
+  // Handle pump control topic
+  if (String(topic) == String(DEVICE_ID) + "/pump/control") {
+    Serial.println("🔧 Received pump control command: " + msg);
+    lastPumpControl = millis();  // Update the last pump control timestamp
+    if (msg == "on") {
+      Serial.println("✅ Turning pump ON");
+      digitalWrite(PUMP_PIN, HIGH);  // Turn the pump ON
+      pumpState = true;
+      publishPumpState();  // Publish the updated pump state
+    } else if (msg == "off") {
+      Serial.println("✅ Turning pump OFF");
+      digitalWrite(PUMP_PIN, LOW);  // Turn the pump OFF
+      pumpState = false;
+      publishPumpState();  // Publish the updated pump state
+    } else {
+      Serial.println("⚠️ Invalid pump control command");
+    }
+  } else if (String(topic) == String(DEVICE_ID) + "/environment") {
+    // Handle environment topic (e.g., for calibration or other commands)
+    Serial.println("🔧 Received environment data: " + msg);
+  } else {
+    // Log unhandled topics for debugging
+    Serial.println("⚠️ Unhandled topic: " + String(topic));
+  }
+}
+
+void setupMQTT() {
+  espClient.setCACert(root_ca);
+  client.setServer(MQTT_BROKER, MQTT_PORT);
+  client.setCallback(mqttCallback);
+}
+
+void reconnectMQTT() {
+  Serial.println("🔄 Attempting MQTT connection...");
+  if (client.connect(("esp32_" + String(DEVICE_ID)).c_str(), MQTT_USERNAME, MQTT_PASSWORD)) {
+    Serial.println("✅ MQTT connected");
+    client.subscribe((String(DEVICE_ID) + "/command").c_str());  // Subscribe to command topic
+    client.subscribe((String(DEVICE_ID) + "/pump/control").c_str());  // Subscribe to pump control topic
+    client.subscribe((String(DEVICE_ID) + "/environment").c_str());  // Subscribe to environment topic
+    publishPumpState();  // Publish the initial pump state
+    lastMQTTConnected = millis();  // Update the last MQTT connection timestamp
+  } else {
+    Serial.print("❌ MQTT failed, rc=");
+    Serial.println(client.state());  // Log the MQTT connection error code
+  }
+}
+
+// =================== PUBLISH FUNCTIONS ===================
+void publishStatus(const char *status) {
+  client.publish((String(DEVICE_ID) + "/status").c_str(), status, true);
+}
+
+void publishPumpState() {
+  if (client.connected()) {  // Ensure MQTT connection is active
+    String payload = "{\"pump\":\"" + String(pumpState ? "on" : "off") + "\"}";
+    Serial.println("📤 Publishing pump state: " + payload);
+    client.publish((String(DEVICE_ID) + "/pump/state").c_str(), payload.c_str(), true);
+  } else {
+    Serial.println("⚠️ MQTT not connected. Skipping pump state publish.");
+  }
+}
+
+void publishDHTReadings(float temp, float hum) {
+  if (client.connected()) {  // Ensure MQTT connection is active
+    String payload = "{\"temperature\":" + String(temp, 2) + ",\"humidity\":" + String(hum, 2) + "}";
+    Serial.println("📤 Publishing DHT readings: " + payload);
+    client.publish((String(DEVICE_ID) + "/environment").c_str(), payload.c_str(), true);
+  } else {
+    Serial.println("⚠️ MQTT not connected. Skipping DHT readings publish.");
+  }
+}
+
+void readAndPublishDHT() {
+  Serial.println("🌡️ Reading DHT sensor...");
+  float t = dht.readTemperature();  // Read temperature
+  float h = dht.readHumidity();  // Read humidity
+  if (!isnan(t) && !isnan(h)) {
+    Serial.printf("✅ DHT Readings - Temperature: %.2f, Humidity: %.2f\n", t, h);
+    publishDHTReadings(t, h);  // Publish the readings to MQTT
+  } else {
+    Serial.println("❌ Failed to read DHT sensor");
+  }
+}
+
+/***********************
+ * WIFI CONSTANTS
+ ***********************/
+const char *AP_SSID = "GrowSync_Setup";  // Replace spaces with underscores
+const char *AP_PASS = "gss1234";        // Ensure the password is valid
+
+const char *PREF_NAMESPACE = "wifi";
+const char *PREF_KEY_SSID = "ssid";
+const char *PREF_KEY_PASS = "pass";
+
+const IPAddress AP_IP(192, 168, 4, 1);
+
+const int BUTTON_PIN = 3;
+const unsigned long LONG_PRESS_MS = 3000;
+const unsigned long SHORT_PRESS_MS = 300;
+
+/***********************
+ * GLOBALS
+ ***********************/
+Preferences prefs;
+DNSServer dnsServer;
+
+bool apMode = false;
+
+/***********************
+ * SIMULATED DATA
+ ***********************/
+int temp = 0;
+int humid = 0;
+bool pumpRunning = false;
+unsigned long lastUiUpdate = 0;
+
+/***********************
+ * HTML (PASSWORD FIXED)
+ ***********************/
+const char index_html[] PROGMEM = R"rawliteral(
+<!doctype html>
+<html>
+<head>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>ESP32-C6 WiFi Setup</title>
+<style>
+body{font-family:Arial;padding:16px}
+.net{padding:8px;border:1px solid #ccc;margin:6px 0}
+input{padding:6px;margin:4px 0;width:100%}
+button{padding:8px;margin-top:8px}
+.status{margin:16px 0;padding:8px;border:1px solid #ccc;background:#f9f9f9}
+</style>
+</head>
+<body>
+
+<h2>WiFi Manager</h2>
+<button onclick="scan()">Scan Networks</button>
+<div id="list"></div>
+
+<h3>Connect</h3>
+<input id="ssid" placeholder="SSID">
+<input id="pass" type="password" placeholder="Password (leave empty if open)">
+<button onclick="save()">Connect</button>
+
+<h3>Device Status</h3>
+<div class="status">
+  <p><strong>Temperature:</strong> <span id="temperature">N/A</span></p>
+  <p><strong>Humidity:</strong> <span id="humidity">N/A</span></p>
+  <p><strong>Pump State:</strong> <span id="pumpState">OFF</span></p>
+</div>
+
+<h3>Actions</h3>
+<button onclick="resetWiFi()">Reset WiFi Credentials</button>
+<button onclick="switchAPMode()">Switch to AP Mode</button>
+<button id="togglePump" onclick="togglePump()">Turn Pump ON</button>
+
+<script>
+function scan(){
+ fetch('/scan').then(r=>r.json()).then(d=>{
+  list.innerHTML='';
+  d.networks.forEach(n=>{
+    let div=document.createElement('div');
+    div.className='net';
+    div.innerHTML = n.ssid + ' (' + n.level + ' dBm) ' + (n.secure?'🔒':'🔓');
+    div.onclick=()=>{
+      document.getElementById('ssid').value=n.ssid;
+    }
+    list.appendChild(div);
+  });
+ });
+}
+
+function save(){
+ const ssid=document.getElementById('ssid').value;
+ const pass=document.getElementById('pass').value;
+
+ fetch('/save',{
+  method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:`ssid=${encodeURIComponent(ssid)}&pass=${encodeURIComponent(pass)}`
+ }).then(r=>r.text()).then(t=>alert(t));
+}
+
+function resetWiFi() {
+  if (confirm("Are you sure you want to reset WiFi credentials?")) {
+    fetch('/resetWiFi', { method: 'POST' })
+      .then(r => r.text())
+      .then(t => alert(t));
+  }
+}
+
+function switchAPMode() {
+  if (confirm("Are you sure you want to switch to AP mode?")) {
+    fetch('/switchAP', { method: 'POST' })
+      .then(r => r.text())
+      .then(t => alert(t));
+  }
+}
+
+function togglePump() {
+  const pumpState = document.getElementById('pumpState').innerText;
+  const newState = pumpState === "OFF" ? "on" : "off";
+  fetch(`/pump?state=${newState}`, { method: 'POST' })
+    .then(r => r.text())
+    .then(t => {
+      alert(t);
+      document.getElementById('pumpState').innerText = newState === "on" ? "ON" : "OFF";
+      document.getElementById('togglePump').innerText = newState === "on" ? "Turn Pump OFF" : "Turn Pump ON";
+    });
+}
+
+// Periodically fetch device status
+setInterval(() => {
+  fetch('/status').then(r => r.json()).then(d => {
+    document.getElementById('temperature').innerText = d.temperature || "N/A";
+    document.getElementById('humidity').innerText = d.humidity || "N/A";
+    document.getElementById('pumpState').innerText = d.pumpState ? "ON" : "OFF";
+    document.getElementById('togglePump').innerText = d.pumpState ? "Turn Pump OFF" : "Turn Pump ON";
+  });
+}, 5000);
+</script>
+</body>
+</html>
+)rawliteral";
+
+/***********************
+ * WIFI FUNCTIONS
+ ***********************/
+void startAP() {
+  Serial.println("🔄 Resetting WiFi subsystem and starting Access Point...");
+  WiFi.disconnect(true, true);  // Reset WiFi subsystem
+  delay(100);  // Short delay to ensure reset
+
+  WiFi.mode(WIFI_MODE_AP);  // Explicitly set AP-only mode
+
+  // Configure AP IP settings
+  WiFi.softAPConfig(AP_IP, AP_IP, IPAddress(255, 255, 255, 0));
+
+  // Start the Access Point
+  bool result = WiFi.softAP(AP_SSID, AP_PASS);  // Use AP_SSID and AP_PASS
+  if (result) {
+    Serial.println("✅ Access Point started successfully");
+  } else {
+    Serial.println("❌ Failed to start Access Point");
+  }
+
+  dnsServer.start(53, "*", AP_IP);  // Start DNS server for captive portal
+  apMode = true;
+  setRGB(255, 150, 0);  // Orange LED for AP mode
+
+  // Log the actual broadcast SSID for verification
+  Serial.println("📶 AP SSID: " + WiFi.softAPSSID());
+  Serial.println("🔑 AP Password: " + String(AP_PASS));
+  Serial.println("🌐 AP IP Address: " + AP_IP.toString());
+}
+
+bool tryConnectSavedWiFi() {
+  Serial.println("🔍 Attempting to connect to saved WiFi...");
+  prefs.begin(PREF_NAMESPACE, true);  // Open preferences in read-only mode
+  String ssid = prefs.getString(PREF_KEY_SSID, "");  // Retrieve saved SSID
+  String pass = prefs.getString(PREF_KEY_PASS, "");  // Retrieve saved password
+  prefs.end();
+
+  Serial.println("SSID: " + ssid);
+  Serial.println("Password: " + pass);
+
+  if (!ssid.length()) {
+    Serial.println("❌ No saved WiFi credentials found.");
+    return false;  // No credentials to connect with
+  }
+
+  WiFi.mode(WIFI_STA);  // Set WiFi mode to Station
+  WiFi.begin(ssid.c_str(), pass.length() ? pass.c_str() : NULL);  // Begin WiFi connection
+
+  unsigned long start = millis();
+  while (millis() - start < 10000) {  // Wait up to 10 seconds for connection
+    if (WiFi.status() == WL_CONNECTED) {
+      apMode = false;  // Exit AP mode
+      setRGB(0, 255, 0);  // Green LED for successful connection
+      Serial.println("✅ Connected to WiFi!");
+      Serial.println("🌐 IP Address: " + WiFi.localIP().toString());
+      return true;
+    }
+    delay(300);
+    Serial.print(".");
+  }
+
+  Serial.println("\n❌ Failed to connect to WiFi.");
+  return false;
+}
+
+void clearSavedWiFi() {
+  prefs.begin(PREF_NAMESPACE, false);
+  prefs.clear();
+  prefs.end();
+}
+
+/***********************
+ * HTTP HANDLERS
+ ***********************/
+void handleRoot() {
+  server.send_P(200, "text/html", index_html);
+}
+
+void handleScan() {
+  int n = WiFi.scanNetworks();
+  String json = "{\"networks\":[";
+  for (int i = 0; i < n; i++) {
+    bool secure = WiFi.encryptionType(i) != WIFI_AUTH_OPEN;
+    json += "{\"ssid\":\"" + WiFi.SSID(i) + "\",\"level\":" + String(WiFi.RSSI(i)) + ",\"secure\":" + String(secure) + "}";
+    if (i < n - 1) json += ",";
+  }
+  json += "]}";
+  server.send(200, "application/json", json);
+}
+
+void handleSave() {
+  String ssid = server.arg("ssid");
+  String pass = server.arg("pass");
+
+  Serial.println("🔧 Received WiFi credentials:");
+  Serial.println("SSID: " + ssid);
+  Serial.println("Password: " + pass);
+
+  // Validate SSID and password
+  if (ssid.length() < 1 || ssid.length() > 32) {
+    server.send(400, "text/plain", "Invalid SSID");
+    return;
+  }
+  if (pass.length() > 64) {
+    server.send(400, "text/plain", "Password too long");
+    return;
+  }
+
+  prefs.begin(PREF_NAMESPACE, false);
+  prefs.putString(PREF_KEY_SSID, ssid);
+  prefs.putString(PREF_KEY_PASS, pass);
+  prefs.end();
+
+  server.send(200, "text/plain", "Saved. Rebooting...");
+  Serial.println("✅ WiFi credentials saved. Rebooting...");
+
+  unsigned long rebootStart = millis();
+  while (millis() - rebootStart < 500) {
+    // Wait for 500ms without blocking other tasks
+  }
+  ESP.restart();
+}
+
+void handleResetWiFi() {
+  clearSavedWiFi();
+  server.send(200, "text/plain", "WiFi credentials reset. Rebooting...");
+  delay(500);
+  ESP.restart();
+}
+
+void handleSwitchAP() {
+  clearSavedWiFi();
+  startAP();
+  server.send(200, "text/plain", "Switched to AP mode.");
+}
+
+void handleStatus() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  String json = "{";
+  json += "\"temperature\":" + String(isnan(t) ? 0 : t, 1) + ",";
+  json += "\"humidity\":" + String(isnan(h) ? 0 : h, 1) + ",";
+  json += "\"pumpState\":" + String(pumpState ? "true" : "false");
+  json += "}";
+  server.send(200, "application/json", json);
+}
+
+void handlePumpControl() {
+  String state = server.arg("state");
+  if (state == "on") {
+    digitalWrite(PUMP_PIN, HIGH);
+    pumpState = true;
+    publishPumpState();
+    server.send(200, "text/plain", "Pump turned ON");
+  } else if (state == "off") {
+    digitalWrite(PUMP_PIN, LOW);
+    pumpState = false;
+    publishPumpState();
+    server.send(200, "text/plain", "Pump turned OFF");
+  } else {
+    server.send(400, "text/plain", "Invalid pump state");
+  }
+}
+
+/***********************
+ * SETUP
+ ***********************/
+void setup() {
+  Serial.begin(115200);
+  Serial.println("🔄 Starting setup...");
+  
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(PUMP_PIN, OUTPUT);
+  digitalWrite(PUMP_PIN, LOW);
+  Serial.println("✅ Pins initialized");
+
+  dht.begin();
+  rgb.begin();
+  setupMQTT();
+  Serial.println("✅ Peripherals initialized");
+
+  LCD_Init();
+  Lvgl_Init();
+  Set_Backlight(12);
+  ui_init();
+  Serial.println("✅ Display initialized");
+
+  if (!tryConnectSavedWiFi()) {
+    Serial.println("❌ Failed to connect to WiFi. Starting AP mode...");
+    startAP();
+  } else {
+    Serial.println("✅ Connected to WiFi");
+  }
+
+  server.on("/", handleRoot);
+  server.on("/scan", handleScan);
+  server.on("/save", HTTP_POST, handleSave);
+  server.on("/resetWiFi", HTTP_POST, handleResetWiFi);
+  server.on("/switchAP", HTTP_POST, handleSwitchAP);
+  server.on("/status", HTTP_GET, handleStatus);
+  server.on("/pump", HTTP_POST, handlePumpControl);
+  server.begin();
+  Serial.println("✅ WebServer started on port 80");
+
+  publishStatus("online");
+  publishPumpState();
+}
+
+/***********************
+ * LOOP
+ ***********************/
+void loop() {
+  lv_timer_handler();
+
+  // Handle MQTT reconnection
+  if (!client.connected()) {
+    if (millis() - lastMQTTAttempt > 5000) {
+      lastMQTTAttempt = millis();
+      reconnectMQTT();
+    }
+  } else {
+    lastMQTTConnected = millis();
+  }
+
+  client.loop();
+  if (apMode) dnsServer.processNextRequest();
+  server.handleClient();
+
+  // DHT reading and publishing
+  if (millis() - lastDHTRead >= DHT_READ_INTERVAL) {
+    lastDHTRead = millis();
+    readAndPublishDHT();
+    publishPumpState();
+  }
+
+  // Pump safety timeout
+  if (pumpState && (millis() - lastPumpControl > PUMP_TIMEOUT)) {
+    Serial.println("⚠️ Pump timeout, turning off pump");
+    digitalWrite(PUMP_PIN, LOW);
+    pumpState = false;
+    publishPumpState();
+  }
+
+  // Update UI with sensor readings
+  if (millis() - lastUiUpdate > 500) {
+    lastUiUpdate = millis();
+
+    float t = dht.readTemperature();
+    float h = dht.readHumidity();
+
+    char buf[32];
+
+    if (!isnan(t)) {
+      snprintf(buf, sizeof(buf), "%.1f", t);
+      lv_label_set_text(objects.temperature, buf);
+    } else {
+      lv_label_set_text(objects.temperature, "N/A");
+    }
+
+    if (!isnan(h)) {
+      snprintf(buf, sizeof(buf), "%.1f%%", h);
+      lv_label_set_text(objects.humidity, buf);
+    } else {
+      lv_label_set_text(objects.humidity, "N/A");
+    }
+
+    snprintf(buf, sizeof(buf), "ID:TLP%d", DEVICE_ID);
+    lv_label_set_text(objects.device_id, buf);
+    lv_label_set_text(objects.ssid,
+                      WiFi.isConnected() ? WiFi.SSID().c_str() : "Setup Mode");
+
+    lv_label_set_text(objects.ssid_ip,
+                      WiFi.isConnected() ? WiFi.localIP().toString().c_str() : "IP : 192, 168, 4, 1");
+
+    lv_label_set_text(objects.ssid_status,
+                      WiFi.isConnected() ? "CONNECTED" : "AP MODE");
+
+    lv_label_set_text(objects.pump_status,
+                      pumpState ? "ON" : "OFF");
+  }
+}

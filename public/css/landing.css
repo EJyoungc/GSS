@@ -1,0 +1,242 @@
+/* GrowSync Landing Page Styles */
+
+/* Variables */
+:root {
+    --gs-deep-green: #1A4D2E;
+    --gs-forest-green: #143621;
+    --gs-accent-green: #4F9D69;
+    --gs-earth: #E8E3D7;
+    --gs-light-bg: #F8F9FA;
+    --gs-text-dark: #2C3333;
+    --gs-white: #FFFFFF;
+    --gs-shadow: 0 4px 20px rgba(26, 77, 46, 0.1);
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--gs-text-dark);
+    background-color: var(--gs-white);
+    overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-weight: 700;
+    color: var(--gs-deep-green);
+}
+
+.text-accent {
+    color: var(--gs-accent-green);
+}
+
+.btn-primary {
+    background-color: var(--gs-deep-green);
+    border-color: var(--gs-deep-green);
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--gs-accent-green);
+    border-color: var(--gs-accent-green);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(79, 157, 105, 0.4);
+}
+
+.btn-outline-primary {
+    color: var(--gs-deep-green);
+    border-color: var(--gs-deep-green);
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--gs-deep-green);
+    color: white;
+}
+
+/* Animations */
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(79, 157, 105, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(79, 157, 105, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(79, 157, 105, 0);
+    }
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+.animate-fade-up {
+    animation: fade-in-up 0.8s ease-out forwards;
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 100px 0 60px;
+    background: linear-gradient(180deg, var(--gs-light-bg) 0%, rgba(79, 157, 105, 0.1) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-img {
+    border-radius: 20px;
+    box-shadow: var(--gs-shadow);
+    transition: transform 0.3s ease;
+}
+
+.hero-img:hover {
+    transform: scale(1.02);
+}
+
+/* Feature Cards */
+.feature-card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    height: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--gs-shadow);
+    border-color: var(--gs-accent-green);
+}
+
+.icon-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background-color: rgba(79, 157, 105, 0.1);
+    color: var(--gs-deep-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+/* How It Works */
+.step-card {
+    text-align: center;
+    position: relative;
+    padding: 20px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: var(--gs-deep-green);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+/* Dashboard Preview */
+.dashboard-preview {
+    background: var(--gs-deep-green);
+    border-radius: 24px;
+    padding: 40px;
+    /* reduced from 60px which might be too large */
+    color: white;
+    text-align: center;
+    position: relative;
+}
+
+.dashboard-mockup {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    margin-top: 30px;
+    max-width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Footer */
+footer {
+    background-color: var(--gs-forest-green);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 60px 0 30px;
+}
+
+footer h5 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+footer a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+footer a:hover {
+    color: var(--gs-accent-green);
+}
+
+/* Utilities */
+.section-padding {
+    padding: 80px 0;
+}
+
+.bg-earth {
+    background-color: var(--gs-earth);
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, var(--gs-deep-green), var(--gs-accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hover-success:hover {
+    color: var(--gs-accent-green) !important;
+}

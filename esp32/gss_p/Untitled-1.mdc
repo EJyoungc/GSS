@@ -1,0 +1,30 @@
+1. Hardcoded Credentials:
+Problem: Sensitive information like MQTT_BROKER, MQTT_USERNAME, and MQTT_PASSWORD are hardcoded.
+Suggestion: Store these in a secure location, such as the ESP32's flash memory (using Preferences) or retrieve them from a secure server.
+2. Lack of Input Validation:
+Problem: The handleSave function does not validate the SSID and password length or format.
+Suggestion: Add validation to ensure the SSID and password meet expected criteria before saving.
+3. Blocking Code:
+Problem: Functions like WiFi.begin and ESP.restart introduce blocking delays.
+Suggestion: Use non-blocking approaches where possible, or minimize blocking delays to improve responsiveness.
+4. RGB LED Initialization:
+Problem: The RGB LED is initialized but not used extensively beyond the startAP function.
+Suggestion: Use the RGB LED to indicate other states, such as MQTT connection status or sensor errors.
+5. Pump Safety Timeout:
+Problem: The pump timeout relies on lastPumpControl, which is updated on any pump control message.
+Suggestion: Ensure the timeout logic is specific to pump activity and not affected by other MQTT messages.
+6. Unused Variables:
+Problem: Variables like temp, humid, and pumpRunning are declared but not used meaningfully.
+Suggestion: Remove unused variables or ensure they serve a purpose in the code.
+7. Lack of HTTPS for Web Interface:
+Problem: The web interface does not use HTTPS, and the password is sent in plain text.
+Suggestion: Implement HTTPS or at least obfuscate the password during transmission.
+8. Code Duplication:
+Problem: MQTT topic strings are constructed repeatedly in multiple places.
+Suggestion: Define constants or helper functions for constructing MQTT topics to reduce duplication.
+9. Lack of Comments in Critical Sections:
+Problem: Some sections, like the loop function and MQTT callback, lack detailed comments.
+Suggestion: Add comments to explain the purpose and flow of these sections for better maintainability.
+10. Device ID Initialization:
+Problem: The DEVICE_ID is hardcoded as 00, which may cause issues if multiple devices are used.
+Suggestion: Generate a unique DEVICE_ID dynamically, such as using the ESP32's MAC address.

@@ -1,0 +1,48 @@
+<?php
+
+namespace [namespace];
+
+use Livewire\Component;
+use Jantinnerezo\LivewireAlert\LivewireAlert;
+class [class] extends Component
+{
+    use LivewireAlert;
+
+    public $modal =false;
+
+
+
+    public function create($id = null){
+        if(!empty($id)){
+            $this->modal = true;
+        
+        }else{
+            $this->modal =true;
+        }
+    }
+
+
+    public function cancel(){
+        $this->reset(['modal']);
+    }
+    
+    public function store(){
+        $this->validate([
+
+        ]);
+
+
+
+        $this->alert('added successfull!');
+    }
+    
+
+
+
+
+    public function render()
+    {
+        
+        return view('[view]');
+    }
+}
