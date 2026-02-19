@@ -1,9 +1,21 @@
-<div class="min-vh-100 d-flex flex-column justify-content-center align-items-center pt-6 pt-sm-0 bg-light">
-    <div>
-        {{ $logo }}
-    </div>
-
-    <div class="w-100 w-sm-75 mt-6 px-4 py-4 bg-white shadow-sm overflow-hidden rounded-lg">
-        {{ $slot }}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+            <div class="text-center mb-4 animate-fade-up">
+                {{ $logo }}
+            </div>
+            
+            <div class="card auth-card animate-fade-up shadow-lg">
+                <div class="card-body p-4 p-md-5">
+                    {{ $slot }}
+                </div>
+            </div>
+            
+            @if (isset($footer))
+                <div class="mt-4 text-center animate-fade-up" style="animation-delay: 0.2s;">
+                    {{ $footer }}
+                </div>
+            @endif
+        </div>
     </div>
 </div>

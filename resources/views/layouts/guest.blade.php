@@ -6,67 +6,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('app.name', 'GrowSync') }} | Authentication</title>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/all.min.css') }}">
-    <!-- Theme style -->
-    <link rel="stylesheet" href="{{ asset('dist/css/adminlte.min.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('leaflet/leaflet.css') }}">
-    <script src="{{ asset('leaflet/leaflet.js') }}"></script>
-    <!-- Scripts -->
-    <link rel="stylesheet" href="{{ asset('dist/webfont/tabler-icons.min.css') }}">
-    {{-- @vite(['dist/webfont/tabler-icons.min.css', 'dist/css/style.css', 'plugins/fontawesome-free/css/all.min.css']) --}}
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link href="{{ asset('css/landing.css') }}" rel="stylesheet">
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        .auth-background {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8e3d7 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-card {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--gs-accent-green);
+            box-shadow: 0 0 0 4px rgba(79, 157, 105, 0.1);
+        }
+
+        .auth-nav {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-auth {
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+    </style>
 
     <!-- Styles -->
     @livewireStyles
 </head>
 
-<body class="hold-transition">
-    <div class="wrapper">
-        {{ $slot }}
+<body>
+    <div class="auth-background">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top auth-nav border-bottom">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                    <i class="fas fa-seedling text-success fa-lg animate-float"></i>
+                    <span class="fw-bold text-dark">GrowSync</span>
+                </a>
+                <div class="ms-auto">
+                    @if (Route::currentRouteName() == 'login')
+                        <a href="{{ route('register') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Create Account</a>
+                    @elseif (Route::currentRouteName() == 'register')
+                        <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Log In</a>
+                    @endif
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow-1 d-flex align-items-center py-5 mt-5">
+            {{ $slot }}
+        </main>
+
+        <footer class="py-4 text-center">
+            <div class="container">
+                <p class="text-muted small mb-0">&copy; {{ date('Y') }} GrowSync. Sustainable Farming Solutions.</p>
+            </div>
+        </footer>
     </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     @livewireScripts
     <script src="{{ asset('plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
     <x-livewire-alert::scripts />
     @stack('scripts')
-    <script>
-        // document.addEventListener('livewire:init', () => {
-        Livewire.on('modal-open', (data) => {
-            // Handle the event here
-            var modalbackdrop = document.createElement('div');
-            modalbackdrop.classList.add("modal-backdrop", "fade", "show");
-            document.body.appendChild(modalbackdrop);
-
-        });
-        Livewire.on('modal-cancel', (data) => {
-            // Handle the event here
-            var modalbackdrop = document.querySelector('.modal-backdrop');
-            if (modalbackdrop) {
-                modalbackdrop.parentNode.removeChild(modalbackdrop);
-            }
-
-        });
-        // });
-    </script>
-
-    <!-- jQuery -->
-    <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
-    <!-- Bootstrap 4 -->
-    <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <!-- AdminLTE App -->
-    <script src="{{ asset('dist/js/adminlte.min.js')}}"></script>
-    <!-- AdminLTE for demo purposes -->
-    {{-- <script src="{{ asset('dist/js/demo.js')}}"></script> --}}
-    <script src="{{ asset('plugins/chart.js/Chart.min.js') }}"></script>
-
-
-
 </body>
 
 </html>
