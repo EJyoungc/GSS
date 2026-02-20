@@ -42,7 +42,7 @@
                     @if (Route::has('login'))
                         <li class="nav-item ms-lg-3">
                             @auth
-                                <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-sm">Dashboard</a>
+                                <a href="{{ url('/dashboard') }}" class="btn btn-outline-primary btn-sm">Dashboard</a>
                             @else
                                 <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm me-2">Log in</a>
                                 @if (Route::has('register'))
