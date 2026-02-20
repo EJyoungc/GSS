@@ -22,7 +22,7 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: 21098
           script: |
-            cd /home/${{ secrets.SERVER_USER }}/growsync.techlink360.net
+            cd /home/${{ secrets.SERVER_USER }}/GSS
 
             # Ensure branch is correct and reset to latest
             git fetch --all
