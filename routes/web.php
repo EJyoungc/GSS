@@ -42,7 +42,7 @@ Route::middleware([
     // Route::get('/dashboard',DashboardLivewire::class)->name('dashboard');
 
     // New Advanced Dashboard as the primary dashboard
-    Route::get('/dashboard', DashboardLivewire::class)->name('dashboard');
+    Route::get('/dashboard', AdvancedDashboardLivewire::class)->name('dashboard');
     Route::get('/advanced-dashboard', AdvancedDashboardLivewire::class)->name('advanced-dashboard'); // Alternate route if both dashboards exist
 
     // dev by Techlink360: Existing Farm Management Routes
