@@ -347,11 +347,11 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm text-center p-3 hover-shadow transition-all">
                         <div class="mx-auto mb-3 position-relative" style="width: 120px; height: 120px;">
-                            <img src="https://ui-avatars.com/api/?name=Tapiwa+M&background=1A4D2E&color=fff&size=200"
+                            <img src="https://ui-avatars.com/api/?name=Elijah+Kawinga&background=1A4D2E&color=fff&size=200"
                                 class="rounded-circle img-fluid border border-4 border-white shadow-sm" alt="Tapiwa M">
                         </div>
                         <div class="card-body">
-                            <h5 class="fw-bold mb-1">Tapiwa M</h5>
+                            <h5 class="fw-bold mb-1">Elijah Kawinga</h5>
                             <span class="badge bg-success bg-opacity-10 text-success mb-3">Lead Developer</span>
                             <p class="small text-muted mb-3">Expert in IoT systems and cloud architecture, driving the
                                 technical vision of GrowSync.</p>
@@ -367,11 +367,11 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm text-center p-3 hover-shadow transition-all">
                         <div class="mx-auto mb-3 position-relative" style="width: 120px; height: 120px;">
-                            <img src="https://ui-avatars.com/api/?name=John+Doe&background=4F9D69&color=fff&size=200"
+                            <img src="https://ui-avatars.com/api/?name=Wyness+Yotamu&background=4F9D69&color=fff&size=200"
                                 class="rounded-circle img-fluid border border-4 border-white shadow-sm" alt="John Doe">
                         </div>
                         <div class="card-body">
-                            <h5 class="fw-bold mb-1">John Doe</h5>
+                            <h5 class="fw-bold mb-1">Wyness Yotamu</h5>
                             <span class="badge bg-success bg-opacity-10 text-success mb-3">Agri-Tech Specialist</span>
                             <p class="small text-muted mb-3">Focusing on crop science integration and maximizing yield
                                 potential for farmers.</p>
@@ -387,12 +387,12 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm text-center p-3 hover-shadow transition-all">
                         <div class="mx-auto mb-3 position-relative" style="width: 120px; height: 120px;">
-                            <img src="https://ui-avatars.com/api/?name=Jane+Smith&background=143621&color=fff&size=200"
+                            <img src="https://ui-avatars.com/api/?name=Innocent+Bodzalekani&background=143621&color=fff&size=200"
                                 class="rounded-circle img-fluid border border-4 border-white shadow-sm"
                                 alt="Jane Smith">
                         </div>
                         <div class="card-body">
-                            <h5 class="fw-bold mb-1">Jane Smith</h5>
+                            <h5 class="fw-bold mb-1">Innocent Bodzalekani</h5>
                             <span class="badge bg-success bg-opacity-10 text-success mb-3">UX/UI Designer</span>
                             <p class="small text-muted mb-3">Crafting intuitive and accessible interfaces for seamless
                                 farm management.</p>
