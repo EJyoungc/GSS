@@ -85,7 +85,9 @@
                         <!-- Abstract decorative circle -->
                         <div class="position-absolute top-50 start-50 translate-middle bg-success opacity-10 rounded-circle"
                             style="width: 400px; height: 400px; filter: blur(40px); z-index: -1;"></div>
-                        <img src="https://images.unsplash.com/photo-1625246333195-58197bd47fd2?q=80&w=1000&auto=format&fit=crop"
+                        {{-- <img src="https://images.unsplash.com/photo-1625246333195-58197bd47fd2?q=80&w=1000&auto=format&fit=crop" --}}
+                        <img src="{{ asset('img/GrowSync Tech.png') }}"
+
                             alt="Smart Farming Dashboard"
                             class="img-fluid hero-img rounded-4 border shadow-lg animate-float"
                             style="animation-delay: 1s;">
