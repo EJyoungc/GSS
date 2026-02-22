@@ -372,7 +372,7 @@
                         </div>
                         <div class="card-body">
                             <h5 class="fw-bold mb-1">Wyness Yotamu</h5>
-                            <span class="badge bg-success bg-opacity-10 text-success mb-3">Agri-Tech Specialist</span>
+                            <span class="badge bg-success bg-opacity-10 text-success mb-3">Marketing & PR</span>
                             <p class="small text-muted mb-3">Focusing on crop science integration and maximizing yield
                                 potential for farmers.</p>
                             <div class="d-flex justify-content-center gap-2">
@@ -393,7 +393,7 @@
                         </div>
                         <div class="card-body">
                             <h5 class="fw-bold mb-1">Innocent Bodzalekani</h5>
-                            <span class="badge bg-success bg-opacity-10 text-success mb-3">UX/UI Designer</span>
+                            <span class="badge bg-success bg-opacity-10 text-success mb-3">Agricuture & Research</span>
                             <p class="small text-muted mb-3">Crafting intuitive and accessible interfaces for seamless
                                 farm management.</p>
                             <div class="d-flex justify-content-center gap-2">
