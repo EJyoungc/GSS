@@ -68,7 +68,7 @@
                     </h1>
                     <p class="lead text-muted mb-5">
                         Automate irrigation, monitor crop health, and optimize yields with real-time analytics from
-                        ESP32 sensors. Sustainable farming for the future.
+                        Edge-based agricultural sensors. Sustainable farming for the future.
                     </p>
                     <div class="d-flex gap-3">
                         <a href="{{ route('register') }}" class="btn btn-primary btn-lg shadow">Get Started</a>
@@ -111,7 +111,7 @@
                         <div class="step-number">1</div>
                         <i class="fas fa-wifi fa-3x text-success mb-3 opacity-75"></i>
                         <h5>Collect</h5>
-                        <p class="small text-muted">ESP32 sensors gather soil moisture, temp, and humidity data.</p>
+                        <p class="small text-muted">Field Nodes gather soil moisture, temp, and humidity data.</p>
                     </div>
                 </div>
                 <div class="col-md-3">
